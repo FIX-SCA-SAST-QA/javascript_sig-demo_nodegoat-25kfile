@@ -1,4 +1,7 @@
 /* The ProfileDAO must be constructed with a connected database object */
+const CryptoJS = require("crypto-js");
+const SECRET_PASSPHRASE = process.env.SECRET_PASSPHRASE;
+
 function ProfileDAO(db) {
 
     "use strict";
@@ -53,16 +56,16 @@ function ProfileDAO(db) {
             user.address = address;
         }
         if (bankAcc) {
-            user.bankAcc = bankAcc;
+            user.bankAcc = CryptoJS.AES.encrypt(bankAcc, SECRET_PASSPHRASE).toString();
         }
         if (bankRouting) {
-            user.bankRouting = bankRouting;
+            user.bankRouting = CryptoJS.AES.encrypt(bankRouting, SECRET_PASSPHRASE).toString();
         }
         if (ssn) {
-            user.ssn = ssn;
+            user.ssn = CryptoJS.AES.encrypt(ssn, SECRET_PASSPHRASE).toString();
         }
         if (dob) {
-            user.dob = dob;
+            user.dob = CryptoJS.AES.encrypt(dob, SECRET_PASSPHRASE).toString();
         }
         /*
         // Fix for A7 - Sensitive Data Exposure
