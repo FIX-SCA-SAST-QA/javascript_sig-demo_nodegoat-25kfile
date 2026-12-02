@@ -432,7 +432,7 @@ function populateOpts(opts, key, args) {
             var paths = opts.checkoutPaths ? opts.checkoutPaths : {};
             var repoName = args[0];
             if (repoName in paths) {
-                console.log("Error: The repository \"" + repoName + "\" was specified more than once.");
+                console.log("Error: A repository was specified more than once in the --checkoutPath arguments.");
                 process.exit(2);
             }
             paths[repoName] = {

@@ -10,6 +10,28 @@ const {
 } = require("../../config/config");
 const ErrorHandler = require("./error").errorHandler;
 
+// Allowlist validation for redirect URLs to prevent open redirect vulnerabilities
+function validRedirect(redirectUrl) {
+    // Hardcoded list of every permitted redirect destination.
+    // No dynamic construction, no domain-suffix matching.
+    const validRedirectUrls = [
+        'https://www.owasp.org',
+        'https://www.owasp.org/index.php/Main_Page',
+        'https://cheatsheetseries.owasp.org',
+        'https://owasp.org/www-community/vulnerabilities/',
+        'https://owasp.org/www-project-top-ten/'
+    ];
+
+    // Strict equality lookup — indexOf returns -1 for anything not in the list
+    const index = validRedirectUrls.indexOf(redirectUrl);
+
+    // Reject anything not on the list — never fall back to the raw input
+    if (index === -1) throw new Error("Invalid redirect URL");
+
+    // Return the value from the hardcoded array, NOT the caller-supplied string
+    return validRedirectUrls[index];
+}
+
 const index = (app, db) => {
 
     "use strict";
@@ -70,8 +92,8 @@ const index = (app, db) => {
 
     // Handle redirect for learning resources link
     app.get("/learn", isLoggedIn, (req, res) => {
-        // Insecure way to handle redirects by taking redirect url from query string
-        return res.redirect(req.query.url);
+        // Secure redirect using allowlist validation
+        return res.redirect(validRedirect(req.query.url));
     });
 
     // Handle redirect for learning resources link

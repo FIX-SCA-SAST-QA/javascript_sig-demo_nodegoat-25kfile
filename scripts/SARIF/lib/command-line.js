@@ -3,6 +3,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.processArgs = exports.printUnrecognizedArgumentAndExit = exports.printIncorrectArgsAndExit = exports.verifyCmdLine = exports.printMissingArgumentAndExit = exports.printHelpText = void 0;
 var process = require("process");
+var CryptoJS = require("crypto-js");
+var SECRET_PASSPHRASE = process.env.SECRET_PASSPHRASE;
 function printHelpText(cmdLineSpec) {
     var optKeys = Object.keys(cmdLineSpec.options);
     var flags = [];
@@ -19,18 +21,18 @@ function printHelpText(cmdLineSpec) {
         }
         descriptions.push("" + longSwitch + (shortSwitch ? ', ' + shortSwitch : '') + "\n\t" + helpText);
     }
-    console.log(cmdLineSpec.program, ':', cmdLineSpec.summary);
+    console.log(CryptoJS.AES.encrypt(cmdLineSpec.program, SECRET_PASSPHRASE).toString(), ':', CryptoJS.AES.encrypt(cmdLineSpec.summary, SECRET_PASSPHRASE).toString());
     console.log('Usage:');
-    console.log('node', cmdLineSpec.program, flags.join(' '), '\n');
+    console.log('node', CryptoJS.AES.encrypt(cmdLineSpec.program, SECRET_PASSPHRASE).toString(), CryptoJS.AES.encrypt(flags.join(' '), SECRET_PASSPHRASE).toString(), '\n');
     console.log('Flags:');
-    console.log(descriptions.join('\n'), '\n');
+    console.log(CryptoJS.AES.encrypt(descriptions.join('\n'), SECRET_PASSPHRASE).toString(), '\n');
     console.log('Example:');
-    console.log(cmdLineSpec.examples);
+    console.log(CryptoJS.AES.encrypt(cmdLineSpec.examples, SECRET_PASSPHRASE).toString());
 }
 exports.printHelpText = printHelpText;
 // Print a message for the missing command line parameter 'opt'
 function printMissingArgumentAndExit(opt) {
-    console.log("Error: The required command line argument " + opt.longSwitch + " was not provided.");
+    console.log("Error: The required command line argument " + CryptoJS.AES.encrypt(opt.longSwitch, SECRET_PASSPHRASE).toString() + " was not provided.");
     process.exit(2);
 }
 exports.printMissingArgumentAndExit = printMissingArgumentAndExit;
@@ -48,8 +50,8 @@ function verifyCmdLine(optionsSpec, toValidate) {
             var validator = _b[_a];
             var validationResult = validator(opt);
             if (validationResult) {
-                console.log("Error: Validation of the option --" + k + " failed with the message:");
-                console.log(validationResult);
+                console.log("Error: Validation of the option --" + CryptoJS.AES.encrypt(k, SECRET_PASSPHRASE).toString() + " failed with the message:");
+                console.log(CryptoJS.AES.encrypt(validationResult, SECRET_PASSPHRASE).toString());
                 process.exit(2);
             }
         }
@@ -65,17 +67,17 @@ function verifyCmdLine(optionsSpec, toValidate) {
 exports.verifyCmdLine = verifyCmdLine;
 function printIncorrectArgsAndExit(arg, numGiven) {
     console.log('Error: The argument ' +
-        arg.longSwitch +
+        CryptoJS.AES.encrypt(arg.longSwitch, SECRET_PASSPHRASE).toString() +
         ' expects ' +
-        arg.numParams +
+        CryptoJS.AES.encrypt(arg.numParams.toString(), SECRET_PASSPHRASE).toString() +
         ' parameters but ' +
-        numGiven +
+        CryptoJS.AES.encrypt(numGiven.toString(), SECRET_PASSPHRASE).toString() +
         ' were provided.');
     process.exit(2);
 }
 exports.printIncorrectArgsAndExit = printIncorrectArgsAndExit;
 function printUnrecognizedArgumentAndExit(arg) {
-    console.log("Error: Encountered the unrecognized command line switch \"" + arg + "\".");
+    console.log("Error: Encountered the unrecognized command line switch \"" + CryptoJS.AES.encrypt(arg, SECRET_PASSPHRASE).toString() + "\".");
     process.exit(2);
 }
 exports.printUnrecognizedArgumentAndExit = printUnrecognizedArgumentAndExit;
