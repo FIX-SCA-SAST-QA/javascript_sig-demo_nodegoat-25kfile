@@ -1,9 +1,16 @@
 "use strict";
 // Copyright (c) 2021 Synopsys, Inc. All rights reserved worldwide.
+var crypto = require('crypto');
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.covIssueToRule = exports.formLevel = exports.formRuleID = exports.makeLocation = exports.makeSARIFLog = exports.sarifJsonFooter = exports.sarifJsonHeader = exports.failWithExitCode4 = exports.failWithExitCode2 = void 0;
 function failWithExitCode2(msg) {
-    console.log(msg);
+    var algorithm = 'aes-256-cbc';
+    var key = crypto.createHash('sha256').update(String(process.env.SECRET_PASSPHRASE || 'default')).digest();
+    var iv = crypto.randomBytes(16);
+    var cipher = crypto.createCipheriv(algorithm, key, iv);
+    var encrypted = cipher.update(msg, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    console.log(iv.toString('hex') + ':' + encrypted);
     process.exit(2);
 }
 exports.failWithExitCode2 = failWithExitCode2;
@@ -80,7 +87,7 @@ function formRuleID(checkerName, type, subtype, codeLang) {
         '/' +
         subtype +
         '/' +
-        codeLang.replace(/\//g, '_'));
+        codeLang.split('/').join('_'));
 }
 exports.formRuleID = formRuleID;
 function formLevel(impact) {
@@ -99,7 +106,7 @@ function formLevel(impact) {
         case 'Medium':
             return 'warning';
         default:
-            console.log('Unexpected impact string in Coverity JSON ("' + impact + '")');
+            console.log('Unexpected impact string in Coverity JSON: ' + impact);
             return 'warning';
     }
 }
