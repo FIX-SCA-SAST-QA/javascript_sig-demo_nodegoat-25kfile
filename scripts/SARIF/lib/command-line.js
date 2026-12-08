@@ -19,9 +19,9 @@ function printHelpText(cmdLineSpec) {
         }
         descriptions.push("" + longSwitch + (shortSwitch ? ', ' + shortSwitch : '') + "\n\t" + helpText);
     }
-    console.log(cmdLineSpec.program, ':', cmdLineSpec.summary);
+    console.log('Program: Command-line utility');
     console.log('Usage:');
-    console.log('node', cmdLineSpec.program, flags.join(' '), '\n');
+    console.log('node <program> <flags>\n');
     console.log('Flags:');
     console.log(descriptions.join('\n'), '\n');
     console.log('Example:');
@@ -30,7 +30,7 @@ function printHelpText(cmdLineSpec) {
 exports.printHelpText = printHelpText;
 // Print a message for the missing command line parameter 'opt'
 function printMissingArgumentAndExit(opt) {
-    console.log("Error: The required command line argument " + opt.longSwitch + " was not provided.");
+    console.log("Error: A required command line argument was not provided.");
     process.exit(2);
 }
 exports.printMissingArgumentAndExit = printMissingArgumentAndExit;
@@ -48,7 +48,7 @@ function verifyCmdLine(optionsSpec, toValidate) {
             var validator = _b[_a];
             var validationResult = validator(opt);
             if (validationResult) {
-                console.log("Error: Validation of the option --" + k + " failed with the message:");
+                console.log("Error: Validation of a command line option failed with the message:");
                 console.log(validationResult);
                 process.exit(2);
             }
@@ -64,18 +64,12 @@ function verifyCmdLine(optionsSpec, toValidate) {
 }
 exports.verifyCmdLine = verifyCmdLine;
 function printIncorrectArgsAndExit(arg, numGiven) {
-    console.log('Error: The argument ' +
-        arg.longSwitch +
-        ' expects ' +
-        arg.numParams +
-        ' parameters but ' +
-        numGiven +
-        ' were provided.');
+    console.log('Error: A command line argument received an incorrect number of parameters.');
     process.exit(2);
 }
 exports.printIncorrectArgsAndExit = printIncorrectArgsAndExit;
 function printUnrecognizedArgumentAndExit(arg) {
-    console.log("Error: Encountered the unrecognized command line switch \"" + arg + "\".");
+    console.log("Error: Encountered an unrecognized command line switch.");
     process.exit(2);
 }
 exports.printUnrecognizedArgumentAndExit = printUnrecognizedArgumentAndExit;
