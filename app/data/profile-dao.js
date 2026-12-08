@@ -1,4 +1,8 @@
 /* The ProfileDAO must be constructed with a connected database object */
+const CryptoJS = require('crypto-js');
+
+const SECRET_PASSPHRASE = process.env.SECRET_PASSPHRASE;
+
 function ProfileDAO(db) {
 
     "use strict";
@@ -53,16 +57,16 @@ function ProfileDAO(db) {
             user.address = address;
         }
         if (bankAcc) {
-            user.bankAcc = bankAcc;
+            user.bankAcc = CryptoJS.AES.encrypt(bankAcc, SECRET_PASSPHRASE).toString();
         }
         if (bankRouting) {
-            user.bankRouting = bankRouting;
+            user.bankRouting = CryptoJS.AES.encrypt(bankRouting, SECRET_PASSPHRASE).toString();
         }
         if (ssn) {
-            user.ssn = ssn;
+            user.ssn = CryptoJS.AES.encrypt(ssn, SECRET_PASSPHRASE).toString();
         }
         if (dob) {
-            user.dob = dob;
+            user.dob = CryptoJS.AES.encrypt(dob, SECRET_PASSPHRASE).toString();
         }
         /*
         // Fix for A7 - Sensitive Data Exposure
@@ -103,6 +107,20 @@ function ProfileDAO(db) {
                 user.ssn = user.ssn ? decrypt(user.ssn) : "";
                 user.dob = user.dob ? decrypt(user.dob) : "";
                 */
+
+                // Decrypt sensitive fields
+                if (user.ssn) {
+                    user.ssn = CryptoJS.AES.decrypt(user.ssn, SECRET_PASSPHRASE).toString(CryptoJS.enc.Utf8);
+                }
+                if (user.dob) {
+                    user.dob = CryptoJS.AES.decrypt(user.dob, SECRET_PASSPHRASE).toString(CryptoJS.enc.Utf8);
+                }
+                if (user.bankAcc) {
+                    user.bankAcc = CryptoJS.AES.decrypt(user.bankAcc, SECRET_PASSPHRASE).toString(CryptoJS.enc.Utf8);
+                }
+                if (user.bankRouting) {
+                    user.bankRouting = CryptoJS.AES.decrypt(user.bankRouting, SECRET_PASSPHRASE).toString(CryptoJS.enc.Utf8);
+                }
 
                 callback(null, user);
             }
