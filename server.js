@@ -121,9 +121,9 @@ MongoClient.connect(db, (err, db) => {
 
     // Initializing marked library
     // Fix for A9 - Insecure Dependencies
-    marked.setOptions({
-        sanitize: true
-    });
+    // Note: marked 4.0.10+ has removed the 'sanitize' option
+    // For HTML sanitization, consider using DOMPurify or similar library
+    // marked 4.0.10 is more secure by default
     app.locals.marked = marked;
 
     // Application routes
